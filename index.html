@@ -11,7 +11,7 @@
 <meta name="application-name" content="Study Hub">
 <title>Amanda Mendes | Study Hub</title>
 <meta name="claude:search" content="Aplicativo pessoal de estudos para celular e computador. Reúne disciplinas, caderno de anotações, flashcards com revisão espaçada, planejador com cronômetro, metas, relatórios, biblioteca de links e pesquisa na internet. Tem trilhas de conteúdo com vídeos, PDFs e sites, uma trilha de inglês para o setor offshore e uma jornada de preparação profissional. Visual sóbrio em verde petróleo, azul-marinho e sálvia, com modo claro e escuro.">
-<link rel="icon" id="favicon" href="data:,">
+<link rel="icon" id="favicon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* ===================== ESTILOS — IDENTIDADE VISUAL ===================== */
 :root{
@@ -1845,5 +1845,5 @@ ACT['eng-goal'] = a => { const g = ENG_GOALS[+a.dataset.i]; if (!g || S.goals.so
 })();
 
 </script>
-</body>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script></body>
 </html>
