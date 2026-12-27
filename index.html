@@ -402,6 +402,27 @@ function loadState() {
   catch (e) { corruptFound = true; try { localStorage.setItem(STORE_KEY + ':corrompido', raw); } catch (e2) { /* sem espaço */ } return defaultState(); }
 }
 let S = loadState();
+/* Cronograma Amanda 2027 */
+(function seedCronograma(){
+ if(S.settings.cronograma2027) return;
+ const disc=name=>{let d=S.discs.find(x=>x.name===name); if(!d){d={id:uid(),catId:'cat-amb',name,createdAt:new Date().toISOString()};S.discs.push(d)} return d.id};
+ const addPlan=(date,theme,name,min)=>{if(!S.plan.some(x=>x.date===date&&x.theme===theme))S.plan.push({id:uid(),date,theme,discId:disc(name),min,status:'planejada',createdAt:new Date().toISOString()})};
+ const weekdays=(a,b)=>{let out=[],d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00');while(d<=e){if(d.getDay()>0&&d.getDay()<6)out.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}return out};
+ weekdays('2027-01-04','2027-01-15').forEach(d=>{addPlan(d,'Saúde e Segurança Ambiental — Aprenda Mais (20h)','Gestão Ambiental',120);addPlan(d,'Inglês 9 — Aprenda Mais (1h extra)','Inglês técnico para operações offshore',60)});
+ addPlan('2027-01-18','Como comprar bem e de bons fornecedores — Sebrae (2h)','Gestão de Projetos',120);
+ ['2027-01-19','2027-01-20'].forEach(d=>addPlan(d,'Criação de dashboards práticos — Sebrae (4h)','Power BI',120));
+ weekdays('2027-01-21','2027-01-29').forEach(d=>addPlan(d,'Reconhecimento de Riscos Químicos — EV.G (14h)','Higiene Ocupacional',120));
+ ['2027-01-09','2027-01-16','2027-01-23','2027-01-30'].forEach(d=>addPlan(d,'Processos Produtivos — Aprenda Mais (20h)','Gestão de Projetos',300));
+ ['2027-01-10','2027-01-17','2027-01-24','2027-01-31'].forEach(d=>addPlan(d,'Inglês 9 — Aprenda Mais (30h)','Inglês técnico para operações offshore',300));
+ weekdays('2027-02-01','2027-02-19').forEach(d=>addPlan(d,'Gestão e Fiscalização de Contratos — EV.G (30h)','Gestão de Projetos',120));
+ weekdays('2027-02-22','2027-03-12').forEach(d=>addPlan(d,'Excel Avançado — EV.G (30h)','Excel Avançado',120));
+ weekdays('2027-03-15','2027-03-19').forEach(d=>addPlan(d,'Preparar e visualizar dados com Power BI — Microsoft Learn','Power BI',96));
+ weekdays('2027-03-22','2027-03-24').forEach(d=>addPlan(d,'Modelar dados com Power BI — Microsoft Learn','Power BI',120));
+ ['2027-03-25','2027-03-26'].forEach(d=>addPlan(d,'Projeto prático: dashboard de contratos e SMS','Power BI',120));
+ if(!S.goals.some(g=>g.title==='6 certificados em janeiro de 2027'))S.goals.push({id:uid(),title:'6 certificados em janeiro de 2027',category:'Capacitação',priority:'Alta',status:'em andamento',deadline:'2027-01-31',createdAt:new Date().toISOString()});
+ S.settings.cronograma2027=true; S.settings.weeklyGoalH=20; saveNow();
+})();
+
 let saveT = null;
 function saveNow() {
   if (!storageOk) return false;
