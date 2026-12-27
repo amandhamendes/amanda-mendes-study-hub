@@ -942,14 +942,14 @@ function matListHTML() {
     return `<div class="item"><div class="item-main"><button class="item-title" data-act="mat-open" data-id="${m.id}">${esc(m.name)}</button>
       <div class="item-meta">${badge(m.type || 'Outro', 'b-petrol')}${m.discId ? `<span>${esc(discName(m.discId))}</span>` : ''}${m.subject ? `<span>${esc(m.subject)}</span>` : ''}<span>Incluído em ${fmtDate(m.date)}</span></div>
       ${m.desc ? `<div class="item-excerpt">${esc(m.desc)}</div>` : ''}
-      ${url ? `<div style="margin-top:8px"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir ${esc(hostOf(url))} ${ic('ext', 14)}</a></div>` : '<div class="item-meta"><span>Sem link cadastrado</span></div>'}
+      ${m.pdfId ? `<div style="margin-top:8px"><button class="btn sm primary" onclick="openPdfReader('${m.pdfId}','${m.id}')">Ler PDF</button></div>` : ''}${url ? `<div style="margin-top:8px"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir ${esc(hostOf(url))} ${ic('ext', 14)}</a></div>` : '<div class="item-meta"><span>Sem link cadastrado</span></div>'}
     </div><div class="item-actions"><button class="icon-btn ${m.fav ? 'on' : ''}" data-act="mat-fav" data-id="${m.id}" aria-label="${m.fav ? 'Remover dos favoritos' : 'Favoritar'}" aria-pressed="${!!m.fav}">${ic('star', 20, m.fav)}</button></div></div>`;
   }).join('')}</div></div>`;
 }
 VIEWS.biblioteca = () => {
   UI.lib = UI.lib || { q: '', type: '', disc: '', fav: false }; const f = UI.lib;
-  return `<div class="page-head"><div><h1>Biblioteca</h1><p class="muted">${S.materials.length} ${plural(S.materials.length, 'material', 'materiais')} · links e referências</p></div><button class="btn primary" data-act="mat-new">${ic('plus', 18)} Novo</button></div>
-  <p class="hint" style="margin-top:-6px">A biblioteca guarda links, referências e observações. Arquivos PDF não são armazenados dentro do aplicativo — salve o PDF no celular ou na nuvem e cadastre o link.</p>
+  return `<div class="page-head"><div><h1>Biblioteca</h1><p class="muted">${S.materials.length} ${plural(S.materials.length, 'material', 'materiais')} · links e referências</p></div><button class="btn" onclick="document.getElementById('pdf-file').click()">Adicionar PDF</button><button class="btn primary" data-act="mat-new">${ic('plus', 18)} Novo</button></div>
+  <p class="hint" style="margin-top:-6px">Guarde links e também PDFs neste aparelho para ler no modo leitura, com zoom, página salva e tema confortável.</p>
   <div class="searchbox" style="margin-bottom:10px">${ic('search', 18)}<input type="search" data-in="lib-q" placeholder="Buscar material, assunto ou palavra-chave…" value="${esc(f.q)}"></div>
   <div class="row2"><label class="fld" style="margin:0 0 10px"><span>Tipo</span><select data-ch="lib-type">${optList([['', 'Todos']].concat(MAT_TYPES.map(t => [t, t])), f.type)}</select></label>
   <label class="fld" style="margin:0 0 10px"><span>Disciplina</span><select data-ch="lib-disc">${discOptions(f.disc).replace('— Sem disciplina —', 'Todas')}</select></label></div>
@@ -1866,5 +1866,24 @@ ACT['eng-goal'] = a => { const g = ENG_GOALS[+a.dataset.i]; if (!g || S.goals.so
 })();
 
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script></body>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+<style>#pdf-reader{position:fixed;inset:0;z-index:999;background:#202124;color:#fff;display:none;flex-direction:column}#pdf-reader.open{display:flex}#pdf-bar{display:flex;gap:6px;align-items:center;padding:8px;flex-wrap:wrap;background:#111}#pdf-bar button{min-height:40px;border:0;border-radius:8px;padding:0 12px;background:#333;color:#fff}#pdf-title{flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pdf-scroll{overflow:auto;flex:1;text-align:center;padding:12px}#pdf-canvas{max-width:100%;background:#fff;box-shadow:0 2px 16px #0008}.pdf-sepia{filter:sepia(.35) brightness(.96)}.pdf-dark{filter:invert(.9) hue-rotate(180deg)}</style>
+<input id="pdf-file" type="file" accept="application/pdf" hidden>
+<div id="pdf-reader" role="dialog" aria-label="Leitor de PDF"><div id="pdf-bar"><button onclick="closePdfReader()">← Voltar</button><b id="pdf-title"></b><button onclick="pdfPage(-1)">Anterior</button><span id="pdf-info"></span><button onclick="pdfPage(1)">Próxima</button><button onclick="pdfZoom(-.15)">−</button><button onclick="pdfZoom(.15)">+</button><button onclick="pdfTheme()">Tema</button></div><div id="pdf-scroll"><canvas id="pdf-canvas"></canvas></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const pdfDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('amanda-pdfs',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdfs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const pdfPut=async(id,file)=>{const db=await pdfDB();return new Promise((res,rej)=>{const tx=db.transaction('pdfs','readwrite');tx.objectStore('pdfs').put(file,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})};
+const pdfGet=async id=>{const db=await pdfDB();return new Promise((res,rej)=>{const q=db.transaction('pdfs').objectStore('pdfs').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+document.getElementById('pdf-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const id='pdf'+Date.now();await pdfPut(id,f);add('materials',{name:f.name.replace(/\.pdf$/i,''),type:'PDF',discId:'',subject:'PDF salvo neste aparelho',link:'',desc:'',keywords:[],date:today(),ref:'',obs:'',fav:false,pdfId:id,page:1});toast('PDF salvo na Biblioteca.');render(true)}catch(err){toast('Não foi possível salvar o PDF neste aparelho.')}e.target.value=''});
+let pdfDoc=null,pdfNum=1,pdfScale=1,pdfMat=null,pdfThemeIdx=0;
+async function renderPdf(){const page=await pdfDoc.getPage(pdfNum);const base=page.getViewport({scale:1});const fit=Math.min((innerWidth-24)/base.width,2);const vp=page.getViewport({scale:fit*pdfScale});const c=document.getElementById('pdf-canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;document.getElementById('pdf-info').textContent=pdfNum+' / '+pdfDoc.numPages;if(pdfMat){pdfMat.page=pdfNum;save()}}
+async function openPdfReader(id,matId){try{const f=await pdfGet(id);if(!f)return toast('PDF não encontrado neste aparelho.');pdfMat=find('materials',matId);pdfNum=(pdfMat&&pdfMat.page)||1;pdfScale=1;document.getElementById('pdf-title').textContent=pdfMat?pdfMat.name:'PDF';document.getElementById('pdf-reader').classList.add('open');pdfDoc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;pdfNum=Math.min(pdfNum,pdfDoc.numPages);await renderPdf()}catch(e){toast('Não foi possível abrir este PDF.')}}
+function closePdfReader(){document.getElementById('pdf-reader').classList.remove('open')}
+function pdfPage(d){if(!pdfDoc)return;pdfNum=Math.max(1,Math.min(pdfDoc.numPages,pdfNum+d));renderPdf();document.getElementById('pdf-scroll').scrollTop=0}
+function pdfZoom(d){pdfScale=Math.max(.6,Math.min(3,pdfScale+d));renderPdf()}
+function pdfTheme(){pdfThemeIdx=(pdfThemeIdx+1)%3;document.getElementById('pdf-canvas').className=['','pdf-sepia','pdf-dark'][pdfThemeIdx]}
+</script>
+</body>
 </html>
