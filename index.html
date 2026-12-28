@@ -1867,7 +1867,23 @@ ACT['eng-goal'] = a => { const g = ENG_GOALS[+a.dataset.i]; if (!g || S.goals.so
 
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
-<style>#pdf-reader{position:fixed;inset:0;z-index:999;background:#202124;color:#fff;display:none;flex-direction:column}#pdf-reader.open{display:flex}#pdf-bar{display:flex;gap:6px;align-items:center;padding:8px;flex-wrap:wrap;background:#111}#pdf-bar button{min-height:40px;border:0;border-radius:8px;padding:0 12px;background:#333;color:#fff}#pdf-title{flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pdf-scroll{overflow:auto;flex:1;text-align:center;padding:12px}#pdf-canvas{max-width:100%;background:#fff;box-shadow:0 2px 16px #0008}.pdf-sepia{filter:sepia(.35) brightness(.96)}.pdf-dark{filter:invert(.9) hue-rotate(180deg)}</style>
+<script>
+(function seedPrepom(){if(S.settings.prepom2027)return;const items=[
+['PREPOM Prova MAC/MAM Macae 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/prova-mac-mam-macae-2026.pdf'],
+['PREPOM Gabarito MAC/MAM Macae 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/gabarito-mac-mam-macae-2026.pdf'],
+['PREPOM Prova MAC/MAM Rio De Janeiro 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/prova-mac-mam-rio-de-janeiro-2026.pdf'],
+['PREPOM Gabarito MAC/MAM Rio De Janeiro 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/gabarito-mac-mam-rio-de-janeiro-2026.pdf'],
+['PREPOM Prova MAC/MAM Parana 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/prova-mac-mam-parana-2026.pdf'],
+['PREPOM Gabarito MAC/MAM Itacuruca 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/gabarito-mac-mam-itacuruca-2026.pdf'],
+['PREPOM Prova MAC/MAM Sao Sebastiao 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/prova-mac-mam-sao-sebastiao-2026.pdf'],
+['PREPOM Gabarito MAC/MAM Sao Sebastiao 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/gabarito-mac-mam-sao-sebastiao-2026.pdf'],
+['PREPOM Prova MAC/MAM Sergipe 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/prova-mac-mam-sergipe-2026.pdf'],
+['PREPOM Gabarito MAC/MAM Sergipe 2026','https://cursomaciel.com.br/wp-content/uploads/2026/12/gabarito-mac-mam-sergipe-2026.pdf'],
+['Simulado PREPOM MAC/MAM — 40 questões com gabarito','simulado-prepom.html'],
+['PREPOM — provas anteriores resolvidas','https://cpmercante.com.br/prepom-provas-anteriores/']];
+items.forEach(([name,link])=>{if(!S.materials.some(m=>m.name===name))S.materials.push({id:uid(),name,type:'PDF',discId:'',subject:'PREPOM Macaé',link,desc:'Português e Matemática — treino para MAC/MAM',keywords:['PREPOM','prova','gabarito'],date:today(),ref:'',obs:'',fav:true,createdAt:new Date().toISOString()})});
+S.settings.prepom2027=true;saveNow()})();
+</script><style>#pdf-reader{position:fixed;inset:0;z-index:999;background:#202124;color:#fff;display:none;flex-direction:column}#pdf-reader.open{display:flex}#pdf-bar{display:flex;gap:6px;align-items:center;padding:8px;flex-wrap:wrap;background:#111}#pdf-bar button{min-height:40px;border:0;border-radius:8px;padding:0 12px;background:#333;color:#fff}#pdf-title{flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pdf-scroll{overflow:auto;flex:1;text-align:center;padding:12px}#pdf-canvas{max-width:100%;background:#fff;box-shadow:0 2px 16px #0008}.pdf-sepia{filter:sepia(.35) brightness(.96)}.pdf-dark{filter:invert(.9) hue-rotate(180deg)}</style>
 <input id="pdf-file" type="file" accept="application/pdf" hidden><input id="cert-file" type="file" accept="application/pdf,image/*" hidden>
 <div id="pdf-reader" role="dialog" aria-label="Leitor de PDF"><div id="pdf-bar"><button onclick="closePdfReader()">← Voltar</button><b id="pdf-title"></b><button onclick="pdfPage(-1)">Anterior</button><span id="pdf-info"></span><button onclick="pdfPage(1)">Próxima</button><button onclick="pdfZoom(-.15)">−</button><button onclick="pdfZoom(.15)">+</button><button onclick="pdfTheme()">Tema</button></div><div id="pdf-scroll"><canvas id="pdf-canvas"></canvas></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
